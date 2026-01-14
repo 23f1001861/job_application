@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application Tracker</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #e5edff;
+      --purple: #c026d3;
+      --purple-soft: #f8e8ff;
+      --green: #16a34a;
+      --green-soft: #e6f6ea;
+      --red: #dc2626;
+      --red-soft: #feecec;
+      --gray: #94a3b8;
+      --gray-soft: #f1f5f9;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .logo-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    nav { display: flex; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow); }
+    .btn-ghost { background: #fff; color: var(--text); border-color: var(--muted); }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12); }
+    .hero {
+      background: linear-gradient(135deg, #f7faff, #f1f5f9);
+      padding: 32px;
+      border-radius: 16px;
+      border: 1px solid var(--muted);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .lead { color: var(--text-2); max-width: 720px; }
+
+    /* Auth cards */
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--muted);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { margin-top: 0; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-weight: 600; color: var(--text); }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--muted);
+      background: #fff;
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    /* Dashboard summary */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--muted);
+      background: #fff;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 6px;
+    }
+    .summary-label { color: var(--text-2); font-weight: 600; }
+    .summary-value { font-size: 26px; font-weight: 800; }
+    .summary-meta { font-size: 13px; color: var(--text-2); }
+
+    /* Table */
+    .table-card { overflow: hidden; padding: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 14px 16px; text-align: left; font-size: 14px; }
+    th { background: #f8fafc; color: var(--text); border-bottom: 1px solid var(--muted); }
+    tr + tr td { border-top: 1px solid var(--muted); }
+    tr:hover td { background: #f9fbff; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .platform {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--gray-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tag-applied { background: var(--primary-soft); color: var(--primary); }
+    .tag-interview { background: var(--purple-soft); color: var(--purple); }
+    .tag-offer { background: var(--green-soft); color: var(--green); }
+    .tag-rejected { background: var(--red-soft); color: var(--red); }
+    .tag-noresp { background: var(--gray-soft); color: var(--gray); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+
+    /* Responsive cards for mobile */
+    @media (max-width: 720px) {
+      header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .hero { padding: 20px; }
+      table { min-width: 100%; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="logo-dot"></div>
+        Job Application Tracker
+      </div>
+      <nav>
+        <a class="btn btn-ghost" href="#login">Login</a>
+        <a class="btn btn-primary" href="#signup">Sign Up</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Stay organized across every platform</h1>
+        <p class="lead">Track applications from LinkedIn, Glassdoor, Indeed, Fiverr, Upwork, Internshala, Apna, Naukri, Career Sites, Email, WhatsApp, and more. Minimal, professional, and fully responsive.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <span class="platform">LinkedIn</span>
+        <span class="platform">Indeed</span>
+        <span class="platform">Upwork</span>
+        <span class="platform">Internshala</span>
+        <span class="platform">Naukri</span>
+        <span class="platform">Email</span>
+        <span class="platform">WhatsApp</span>
+      </div>
+    </section>
+
+    <section id="auth" class="auth-grid">
+      <div id="login" class="card">
+        <h3>Login</h3>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;">Login</button>
+        <p style="margin:10px 0 0; color: var(--text-2); font-size: 14px;">No account? <a href="#signup">Sign up</a></p>
+      </div>
+      <div id="signup" class="card">
+        <h3>Sign Up</h3>
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" placeholder="Alex Doe" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="Create a password" />
+        </div>
+        <div class="field">
+          <label>Confirm Password</label>
+          <input type="password" placeholder="Repeat password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;">Create Account</button>
+      </div>
+    </section>
+
+    <section id="dashboard" style="margin-top: 16px;">
+      <h2 style="margin-bottom: 12px;">Dashboard Overview</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-label">Total Applications</div>
+          <div class="summary-value">24</div>
+          <div class="summary-meta">Across all platforms</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Interviews</div>
+          <div class="summary-value">6</div>
+          <div class="summary-meta">Upcoming & completed</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Offers</div>
+          <div class="summary-value">2</div>
+          <div class="summary-meta">Congratulations!</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Rejections</div>
+          <div class="summary-value">5</div>
+          <div class="summary-meta">Keep going</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="list">
+      <div style="display:flex; justify-content: space-between; align-items:center; gap:12px; margin: 12px 0; flex-wrap:wrap;">
+        <h2 style="margin:0;">Applications</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost">Filter</button>
+          <button class="btn btn-primary">Add Application</button>
+        </div>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Applied On</th>
+                <th>Status</th>
+                <th>Last Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="platform">LinkedIn</span></td>
+                <td>Figma</td>
+                <td>Product Designer</td>
+                <td>Jan 04, 2026</td>
+                <td><span class="pill tag-interview"><span class="dot" style="background: var(--purple);"></span>Interview Scheduled</span></td>
+                <td>Jan 12, 2026</td>
+              </tr>
+              <tr>
+                <td><span class="platform">Upwork</span></td>
+                <td>Remote Studio</td>
+                <td>Frontend Contractor</td>
+                <td>Jan 02, 2026</td>
+                <td><span class="pill tag-applied"><span class="dot" style="background: var(--primary);"></span>Applied</span></td>
+                <td>Jan 10, 2026</td>
+              </tr>
+              <tr>
+                <td><span class="platform">Naukri</span></td>
+                <td>InnovaTech</td>
+                <td>Full Stack Engineer</td>
+                <td>Dec 29, 2025</td>
+                <td><span class="pill tag-offer"><span class="dot" style="background: var(--green);"></span>Offer</span></td>
+                <td>Jan 11, 2026</td>
+              </tr>
+              <tr>
+                <td><span class="platform">Glassdoor</span></td>
+                <td>Nova Health</td>
+                <td>Data Analyst</td>
+                <td>Dec 27, 2025</td>
+                <td><span class="pill tag-noresp"><span class="dot" style="background: var(--gray);"></span>No Response</span></td>
+                <td>Jan 05, 2026</td>
+              </tr>
+              <tr>
+                <td><span class="platform">WhatsApp</span></td>
+                <td>Local Agency</td>
+                <td>Marketing Associate</td>
+                <td>Dec 20, 2025</td>
+                <td><span class="pill tag-rejected"><span class="dot" style="background: var(--red);"></span>Rejected</span></td>
+                <td>Dec 30, 2025</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="form" style="margin-top: 18px;">
+      <div class="card">
+        <h3 style="margin-top:0;">Add / Edit Application</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Company</label>
+            <input type="text" placeholder="Acme Corp" />
+          </div>
+          <div class="field">
+            <label>Role / Title</label>
+            <input type="text" placeholder="Product Manager" />
+          </div>
+          <div class="field">
+            <label>Platform</label>
+            <select>
+              <option>LinkedIn</option>
+              <option>Glassdoor</option>
+              <option>Indeed</option>
+              <option>Fiverr</option>
+              <option>Upwork</option>
+              <option>Internshala</option>
+              <option>Apna</option>
+              <option>Naukri</option>
+              <option>Career Site</option>
+              <option>Email</option>
+              <option>WhatsApp</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Application Date</label>
+            <input type="date" />
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select>
+              <option>Applied</option>
+              <option>Interview Scheduled</option>
+              <option>Offer</option>
+              <option>Rejected</option>
+              <option>No Response</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Last Update</label>
+            <input type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes / Interview Feedback</label>
+          <textarea placeholder="Panel feedback, next steps, reminders..."></textarea>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-primary">Save Application</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
