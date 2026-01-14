@@ -45,6 +45,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 28px;
+      gap: 12px;
     }
     .brand {
       display: flex;
@@ -76,6 +77,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow); }
     .btn-ghost { background: #fff; color: var(--text); border-color: var(--muted); }
+    .btn-danger { background: var(--red); color: #fff; }
     .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12); }
     .hero {
       background: linear-gradient(135deg, #f7faff, #f1f5f9);
@@ -186,6 +188,8 @@
     }
     textarea { min-height: 110px; resize: vertical; }
 
+    .hidden { display: none !important; }
+
     /* Responsive cards for mobile */
     @media (max-width: 720px) {
       header { flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -203,8 +207,9 @@
         Job Application Tracker
       </div>
       <nav>
-        <a class="btn btn-ghost" href="#login">Login</a>
-        <a class="btn btn-primary" href="#signup">Sign Up</a>
+        <a class="btn btn-ghost" href="#login" id="nav-login">Login</a>
+        <a class="btn btn-primary" href="#signup" id="nav-signup">Sign Up</a>
+        <button class="btn btn-danger hidden" id="nav-logout">Logout</button>
       </nav>
     </header>
 
@@ -227,71 +232,75 @@
     <section id="auth" class="auth-grid">
       <div id="login" class="card">
         <h3>Login</h3>
-        <div class="field">
-          <label>Email</label>
-          <input type="email" placeholder="you@example.com" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input type="password" placeholder="••••••••" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;">Login</button>
+        <form id="login-form">
+          <div class="field">
+            <label>Email</label>
+            <input name="email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input name="password" type="password" placeholder="••••••••" required />
+          </div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Login</button>
+        </form>
         <p style="margin:10px 0 0; color: var(--text-2); font-size: 14px;">No account? <a href="#signup">Sign up</a></p>
       </div>
       <div id="signup" class="card">
         <h3>Sign Up</h3>
-        <div class="field">
-          <label>Full Name</label>
-          <input type="text" placeholder="Alex Doe" />
-        </div>
-        <div class="field">
-          <label>Email</label>
-          <input type="email" placeholder="you@example.com" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input type="password" placeholder="Create a password" />
-        </div>
-        <div class="field">
-          <label>Confirm Password</label>
-          <input type="password" placeholder="Repeat password" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;">Create Account</button>
+        <form id="signup-form">
+          <div class="field">
+            <label>Full Name</label>
+            <input name="name" type="text" placeholder="Alex Doe" required />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input name="email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input name="password" type="password" placeholder="Create a password" required />
+          </div>
+          <div class="field">
+            <label>Confirm Password</label>
+            <input name="confirm" type="password" placeholder="Repeat password" required />
+          </div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Create Account</button>
+        </form>
       </div>
     </section>
 
-    <section id="dashboard" style="margin-top: 16px;">
+    <section id="dashboard" style="margin-top: 16px;" class="hidden">
       <h2 style="margin-bottom: 12px;">Dashboard Overview</h2>
       <div class="summary-grid">
         <div class="summary-card">
           <div class="summary-label">Total Applications</div>
-          <div class="summary-value">24</div>
+          <div class="summary-value" id="metric-total">0</div>
           <div class="summary-meta">Across all platforms</div>
         </div>
         <div class="summary-card">
           <div class="summary-label">Interviews</div>
-          <div class="summary-value">6</div>
+          <div class="summary-value" id="metric-interviews">0</div>
           <div class="summary-meta">Upcoming & completed</div>
         </div>
         <div class="summary-card">
           <div class="summary-label">Offers</div>
-          <div class="summary-value">2</div>
+          <div class="summary-value" id="metric-offers">0</div>
           <div class="summary-meta">Congratulations!</div>
         </div>
         <div class="summary-card">
           <div class="summary-label">Rejections</div>
-          <div class="summary-value">5</div>
+          <div class="summary-value" id="metric-rejections">0</div>
           <div class="summary-meta">Keep going</div>
         </div>
       </div>
     </section>
 
-    <section id="list">
+    <section id="list" class="hidden">
       <div style="display:flex; justify-content: space-between; align-items:center; gap:12px; margin: 12px 0; flex-wrap:wrap;">
         <h2 style="margin:0;">Applications</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-ghost">Filter</button>
-          <button class="btn btn-primary">Add Application</button>
+          <button class="btn btn-ghost" id="btn-refresh">Refresh</button>
+          <button class="btn btn-primary" id="btn-add">Add Application</button>
         </div>
       </div>
       <div class="card table-card">
@@ -305,113 +314,305 @@
                 <th>Applied On</th>
                 <th>Status</th>
                 <th>Last Update</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><span class="platform">LinkedIn</span></td>
-                <td>Figma</td>
-                <td>Product Designer</td>
-                <td>Jan 04, 2026</td>
-                <td><span class="pill tag-interview"><span class="dot" style="background: var(--purple);"></span>Interview Scheduled</span></td>
-                <td>Jan 12, 2026</td>
-              </tr>
-              <tr>
-                <td><span class="platform">Upwork</span></td>
-                <td>Remote Studio</td>
-                <td>Frontend Contractor</td>
-                <td>Jan 02, 2026</td>
-                <td><span class="pill tag-applied"><span class="dot" style="background: var(--primary);"></span>Applied</span></td>
-                <td>Jan 10, 2026</td>
-              </tr>
-              <tr>
-                <td><span class="platform">Naukri</span></td>
-                <td>InnovaTech</td>
-                <td>Full Stack Engineer</td>
-                <td>Dec 29, 2025</td>
-                <td><span class="pill tag-offer"><span class="dot" style="background: var(--green);"></span>Offer</span></td>
-                <td>Jan 11, 2026</td>
-              </tr>
-              <tr>
-                <td><span class="platform">Glassdoor</span></td>
-                <td>Nova Health</td>
-                <td>Data Analyst</td>
-                <td>Dec 27, 2025</td>
-                <td><span class="pill tag-noresp"><span class="dot" style="background: var(--gray);"></span>No Response</span></td>
-                <td>Jan 05, 2026</td>
-              </tr>
-              <tr>
-                <td><span class="platform">WhatsApp</span></td>
-                <td>Local Agency</td>
-                <td>Marketing Associate</td>
-                <td>Dec 20, 2025</td>
-                <td><span class="pill tag-rejected"><span class="dot" style="background: var(--red);"></span>Rejected</span></td>
-                <td>Dec 30, 2025</td>
-              </tr>
+            <tbody id="apps-body">
+              <tr><td colspan="7" style="text-align:center; color: var(--text-2);">No data yet.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section id="form" style="margin-top: 18px;">
+    <section id="form" style="margin-top: 18px;" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Add / Edit Application</h3>
-        <div class="form-grid">
-          <div class="field">
-            <label>Company</label>
-            <input type="text" placeholder="Acme Corp" />
+        <h3 style="margin-top:0;" id="form-title">Add Application</h3>
+        <form id="app-form">
+          <input type="hidden" name="id" />
+          <div class="form-grid">
+            <div class="field">
+              <label>Company</label>
+              <input name="company" type="text" placeholder="Acme Corp" required />
+            </div>
+            <div class="field">
+              <label>Role / Title</label>
+              <input name="role" type="text" placeholder="Product Manager" required />
+            </div>
+            <div class="field">
+              <label>Platform</label>
+              <select name="platform" required>
+                <option>LinkedIn</option>
+                <option>Glassdoor</option>
+                <option>Indeed</option>
+                <option>Fiverr</option>
+                <option>Upwork</option>
+                <option>Internshala</option>
+                <option>Apna</option>
+                <option>Naukri</option>
+                <option>Career Site</option>
+                <option>Email</option>
+                <option>WhatsApp</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Application Date</label>
+              <input name="applied_on" type="date" required />
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select name="status" required>
+                <option>Applied</option>
+                <option>Interview Scheduled</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+                <option>No Response</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Last Update</label>
+              <input name="last_update" type="date" />
+            </div>
           </div>
           <div class="field">
-            <label>Role / Title</label>
-            <input type="text" placeholder="Product Manager" />
+            <label>Notes / Interview Feedback</label>
+            <textarea name="notes" placeholder="Panel feedback, next steps, reminders..."></textarea>
           </div>
-          <div class="field">
-            <label>Platform</label>
-            <select>
-              <option>LinkedIn</option>
-              <option>Glassdoor</option>
-              <option>Indeed</option>
-              <option>Fiverr</option>
-              <option>Upwork</option>
-              <option>Internshala</option>
-              <option>Apna</option>
-              <option>Naukri</option>
-              <option>Career Site</option>
-              <option>Email</option>
-              <option>WhatsApp</option>
-              <option>Other</option>
-            </select>
+          <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+            <button class="btn btn-ghost" type="button" id="btn-cancel">Cancel</button>
+            <button class="btn btn-primary" type="submit" id="btn-save">Save Application</button>
           </div>
-          <div class="field">
-            <label>Application Date</label>
-            <input type="date" />
-          </div>
-          <div class="field">
-            <label>Status</label>
-            <select>
-              <option>Applied</option>
-              <option>Interview Scheduled</option>
-              <option>Offer</option>
-              <option>Rejected</option>
-              <option>No Response</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Last Update</label>
-            <input type="date" />
-          </div>
-        </div>
-        <div class="field">
-          <label>Notes / Interview Feedback</label>
-          <textarea placeholder="Panel feedback, next steps, reminders..."></textarea>
-        </div>
-        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
-          <button class="btn btn-ghost">Cancel</button>
-          <button class="btn btn-primary">Save Application</button>
-        </div>
+        </form>
       </div>
     </section>
   </div>
+
+  <!-- Supabase JS client -->
+  <script src="https://unpkg.com/@supabase/supabase-js@2.45.3/dist/umd/supabase.min.js"></script>
+  <script>
+    // ====== CONFIG ======
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co'; // replace
+    const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY'; // replace
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ====== DOM HOOKS ======
+    const navLogin = document.getElementById('nav-login');
+    const navSignup = document.getElementById('nav-signup');
+    const navLogout = document.getElementById('nav-logout');
+    const authSection = document.getElementById('auth');
+    const dashboardSection = document.getElementById('dashboard');
+    const listSection = document.getElementById('list');
+    const formSection = document.getElementById('form');
+    const appsBody = document.getElementById('apps-body');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const appForm = document.getElementById('app-form');
+    const formTitle = document.getElementById('form-title');
+    const btnRefresh = document.getElementById('btn-refresh');
+    const btnAdd = document.getElementById('btn-add');
+    const btnCancel = document.getElementById('btn-cancel');
+    const metricTotal = document.getElementById('metric-total');
+    const metricInterviews = document.getElementById('metric-interviews');
+    const metricOffers = document.getElementById('metric-offers');
+    const metricRejections = document.getElementById('metric-rejections');
+
+    const statusStyles = {
+      'Applied': 'tag-applied',
+      'Interview Scheduled': 'tag-interview',
+      'Offer': 'tag-offer',
+      'Rejected': 'tag-rejected',
+      'No Response': 'tag-noresp'
+    };
+
+    // ====== UTIL ======
+    const show = el => el.classList.remove('hidden');
+    const hide = el => el.classList.add('hidden');
+    const fmt = d => d ? new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+
+    function toast(msg) {
+      console.info(msg);
+    }
+
+    // ====== AUTH FLOW ======
+    async function checkSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      updateAuthUI(!!session);
+      if (session) {
+        await loadApplications();
+      }
+    }
+
+    function updateAuthUI(isAuthed) {
+      if (isAuthed) {
+        hide(authSection);
+        show(dashboardSection);
+        show(listSection);
+        show(formSection);
+        hide(navLogin);
+        hide(navSignup);
+        show(navLogout);
+      } else {
+        show(authSection);
+        hide(dashboardSection);
+        hide(listSection);
+        hide(formSection);
+        show(navLogin);
+        show(navSignup);
+        hide(navLogout);
+      }
+    }
+
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(loginForm);
+      const email = form.get('email');
+      const password = form.get('password');
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return toast(error.message);
+      toast('Logged in');
+      await checkSession();
+    });
+
+    signupForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(signupForm);
+      const email = form.get('email');
+      const password = form.get('password');
+      const confirm = form.get('confirm');
+      if (password !== confirm) return toast('Passwords do not match');
+      const { error } = await supabase.auth.signUp({ email, password, options: { data: { name: form.get('name') } } });
+      if (error) return toast(error.message);
+      toast('Sign-up complete. Check your email for confirmation.');
+    });
+
+    navLogout?.addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      updateAuthUI(false);
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      updateAuthUI(!!session);
+      if (session) loadApplications();
+    });
+
+    // ====== DATA CRUD ======
+    async function loadApplications() {
+      const { data, error } = await supabase
+        .from('applications')
+        .select('*')
+        .order('last_update', { ascending: false })
+        .order('applied_on', { ascending: false });
+      if (error) return toast(error.message);
+      renderApps(data || []);
+      renderMetrics(data || []);
+    }
+
+    function renderMetrics(rows) {
+      const total = rows.length;
+      const interviews = rows.filter(r => r.status === 'Interview Scheduled').length;
+      const offers = rows.filter(r => r.status === 'Offer').length;
+      const rejections = rows.filter(r => r.status === 'Rejected').length;
+      metricTotal.textContent = total;
+      metricInterviews.textContent = interviews;
+      metricOffers.textContent = offers;
+      metricRejections.textContent = rejections;
+    }
+
+    function renderApps(rows) {
+      if (!rows.length) {
+        appsBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--text-2);">No applications yet.</td></tr>';
+        return;
+      }
+      appsBody.innerHTML = rows.map(r => `
+        <tr>
+          <td><span class="platform">${r.platform || ''}</span></td>
+          <td>${r.company || ''}</td>
+          <td>${r.role || ''}</td>
+          <td>${fmt(r.applied_on)}</td>
+          <td><span class="pill ${statusStyles[r.status] || 'tag-applied'}"><span class="dot" style="background: currentColor;"></span>${r.status || ''}</span></td>
+          <td>${fmt(r.last_update)}</td>
+          <td style="text-align:right;">
+            <button class="btn btn-ghost" data-edit="${r.id}">Edit</button>
+            <button class="btn btn-danger" data-delete="${r.id}">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    appsBody.addEventListener('click', async (e) => {
+      const editId = e.target.getAttribute('data-edit');
+      const deleteId = e.target.getAttribute('data-delete');
+      if (editId) {
+        const { data, error } = await supabase.from('applications').select('*').eq('id', editId).single();
+        if (error) return toast(error.message);
+        populateForm(data);
+      }
+      if (deleteId) {
+        if (!confirm('Delete this application?')) return;
+        const { error } = await supabase.from('applications').delete().eq('id', deleteId);
+        if (error) return toast(error.message);
+        toast('Deleted');
+        loadApplications();
+      }
+    });
+
+    function populateForm(row) {
+      formTitle.textContent = 'Edit Application';
+      appForm.elements['id'].value = row.id;
+      appForm.elements['company'].value = row.company || '';
+      appForm.elements['role'].value = row.role || '';
+      appForm.elements['platform'].value = row.platform || 'LinkedIn';
+      appForm.elements['applied_on'].value = row.applied_on ? row.applied_on.split('T')[0] : '';
+      appForm.elements['status'].value = row.status || 'Applied';
+      appForm.elements['last_update'].value = row.last_update ? row.last_update.split('T')[0] : '';
+      appForm.elements['notes'].value = row.notes || '';
+    }
+
+    function resetForm() {
+      formTitle.textContent = 'Add Application';
+      appForm.reset();
+      appForm.elements['id'].value = '';
+    }
+
+    appForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(appForm);
+      const id = form.get('id');
+      const payload = {
+        company: form.get('company'),
+        role: form.get('role'),
+        platform: form.get('platform'),
+        applied_on: form.get('applied_on'),
+        status: form.get('status'),
+        last_update: form.get('last_update') || form.get('applied_on'),
+        notes: form.get('notes')
+      };
+      let error;
+      if (id) {
+        ({ error } = await supabase.from('applications').update(payload).eq('id', id));
+      } else {
+        ({ error } = await supabase.from('applications').insert([payload]));
+      }
+      if (error) return toast(error.message);
+      toast('Saved');
+      resetForm();
+      loadApplications();
+    });
+
+    btnAdd?.addEventListener('click', () => {
+      resetForm();
+      appForm.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    btnCancel?.addEventListener('click', () => {
+      resetForm();
+    });
+
+    btnRefresh?.addEventListener('click', loadApplications);
+
+    // Init
+    checkSession();
+  </script>
 </body>
 </html>
